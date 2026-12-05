@@ -1,0 +1,70 @@
+{
+  "pack_schema_version": 1,
+  "patterns": [
+    {
+      "name": "Name + Year",
+      "template": "{TEXT}{YEAR}",
+      "variables": {
+        "TEXT": "list:Alex|John|David",
+        "YEAR": "range:2020:2026"
+      },
+      "category": "Identity",
+      "description": "Common username/test-account style: name followed by a year.",
+      "schema_version": 1,
+      "created_at": 1796298196.0130765,
+      "updated_at": 1796298196.013077
+    },
+    {
+      "name": "Year + Name",
+      "template": "{YEAR}{TEXT}",
+      "variables": {
+        "TEXT": "list:Alex|John|David",
+        "YEAR": "range:2020:2026"
+      },
+      "category": "Identity",
+      "description": "Year-prefixed variant of Name + Year.",
+      "schema_version": 1,
+      "created_at": 1796298196.013078,
+      "updated_at": 1796298196.0130782
+    },
+    {
+      "name": "Test Account Suffix",
+      "template": "{TEXT}-Test",
+      "variables": {
+        "TEXT": "list:QA|Staging|Demo"
+      },
+      "category": "QA",
+      "description": "Simple '-Test' suffixed identifiers for QA environments.",
+      "schema_version": 1,
+      "created_at": 1796298196.0130787,
+      "updated_at": 1796298196.0130787
+    },
+    {
+      "name": "Date Compact",
+      "template": "{DAY}{MONTH}{YEAR}",
+      "variables": {
+        "DAY": "range:1:28:1:2",
+        "MONTH": "range:1:12:1:2",
+        "YEAR": "range:1999:1999"
+      },
+      "category": "Dates",
+      "description": "DDMMYYYY compact date pattern.",
+      "schema_version": 1,
+      "created_at": 1796298196.0130794,
+      "updated_at": 1796298196.0130794
+    },
+    {
+      "name": "Letters + Digits ID",
+      "template": "{LETTERS}{DIGITS}",
+      "variables": {
+        "LETTERS": "chars:@upper:3:3",
+        "DIGITS": "chars:@digits:4:4"
+      },
+      "category": "Identifiers",
+      "description": "3 letters + 4 digits synthetic identifier, e.g. product/serial test codes.",
+      "schema_version": 1,
+      "created_at": 1796298196.0130796,
+      "updated_at": 1796298196.01308
+    }
+  ]
+}

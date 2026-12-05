@@ -1,0 +1,11 @@
+{
+  "id": "example.uuid_generator",
+  "name": "UUID Generator (Example Plugin)",
+  "version": "1.0.0",
+  "min_app_version": "1.0.0",
+  "description": "Adds a UUID (v4) generator page as a fully external plugin, demonstrating the plugin API. Also registers a {UUID} placeholder pattern type for the Custom Pattern Builder.",
+  "author": "STRINGFORGE Team",
+  "dependencies": [],
+  "supported_generator_types": ["uuid"],
+  "api_version": 1
+}
