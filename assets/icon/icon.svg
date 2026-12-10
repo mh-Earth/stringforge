@@ -1,0 +1,35 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040d08"/>
+      <stop offset="100%" stop-color="#09180e"/>
+    </linearGradient>
+    <filter id="glyphGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="225" ry="225"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <!-- glyph: a thick '>' chevron (rounded polyline) + a trailing '_' cursor bar,
+         geometry matches assets/icon/make_icon.py so the raster and vector stay in sync -->
+    <g filter="url(#glyphGlow)" fill="none" stroke="#39ff6a" stroke-width="108"
+       stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="236,337.5 536,557.5 236,777.5"/>
+    </g>
+    <g filter="url(#glyphGlow)">
+      <rect x="582" y="654.5" width="260" height="86" rx="43" fill="#39ff6a"/>
+    </g>
+  </g>
+
+  <rect x="18.4" y="18.4" width="987.2" height="987.2" rx="206.6" ry="206.6"
+        fill="none" stroke="#165a30" stroke-width="12.3"/>
+</svg>

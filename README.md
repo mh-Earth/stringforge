@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon/icon_128.png" alt="STRINGFORGE icon" width="96" height="96"/>
+
 <img src="assets/banner.svg" alt="STRINGFORGE — Engineer Your Strings" width="100%"/>
 
 <br/>
@@ -110,6 +112,30 @@ Preview:    Alex2020-0000, Alex2020-0001, ... David2026-9999
 Filters chain onto any placeholder: `{TEXT|upper}`, `{NUMBER|pad:5}`, `{TEXT|leet}`,
 `{TEXT|repeat:2}`. See [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) for the
 full placeholder/filter reference and how to register new ones from a plugin.
+
+## App icon
+
+<p align="center">
+  <img src="assets/icon/icon_256.png" alt="STRINGFORGE icon at 256px" width="128" height="128"/>
+</p>
+
+A `>_` terminal prompt in the hacker theme's signature neon green, on a rounded dark
+square — hand-drawn geometry (not a rendered font glyph), so it stays crisp and legible
+all the way down to 16px. The running app sets this as its window/taskbar icon
+automatically (`main.py`, `ui/main_window.py`); the full set lives in
+[`assets/icon/`](assets/icon/):
+
+| File | Use |
+|---|---|
+| `icon.svg` | editable vector source |
+| `icon_16.png` … `icon_1024.png` | individual PNG sizes |
+| `icon.ico` | Windows (multi-resolution: 16–256px in one file) |
+| `icon.icns` | macOS |
+| `make_icon.py` | regenerates every file above from one set of geometry constants |
+
+When packaging a standalone executable, point your bundler at the matching file —
+e.g. `pyinstaller --icon=assets/icon/icon.ico main.py` on Windows, or
+`--icon=assets/icon/icon.icns` with `py2app`/`briefcase` on macOS.
 
 ## Architecture
 
@@ -267,6 +293,8 @@ STRINGFORGE/
   tests/                          pytest unit tests (83 passing)
   docs/DEVELOPER_GUIDE.md          how to write a new generator plugin
   assets/                         README images (banner, UI previews)
+    icon/                          app icon: icon.svg (source) + icon_*.png + icon.ico + icon.icns
+                                   + make_icon.py (regenerates the whole set from one script)
 ```
 
 ## Safety & design principles
