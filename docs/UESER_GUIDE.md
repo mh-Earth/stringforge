@@ -45,7 +45,7 @@ another.
 ## The window, at a glance
 
 <p align="center">
-  <img src="assets/preview_dashboard.svg" alt="STRINGFORGE window layout" width="100%"/>
+  <img src="../assets/preview_dashboard.svg" alt="STRINGFORGE window layout" width="100%"/>
 </p>
 
 Every generator tab follows the same two-pane shape you see above: a **parameters
@@ -211,7 +211,7 @@ adds more) · `pad:N[:CHAR]` · `rpad:N[:CHAR]` · `repeat:N` · `first:N` · `l
 | **Export pack… / Import pack…** | Bundle all your saved patterns into one `.json` file to share, or load someone else's |
 
 <p align="center">
-  <img src="assets/preview_custom_pattern.svg" alt="Custom Pattern Builder, with the large-result safety guard shown" width="100%"/>
+  <img src="../assets/preview_custom_pattern.svg" alt="Custom Pattern Builder, with the large-result safety guard shown" width="100%"/>
 </p>
 
 ## Combination Generator
@@ -271,7 +271,7 @@ Three tabs, all backed by a local database:
 ## Settings
 
 <p align="center">
-  <img src="assets/preview_themes.svg" alt="The three available themes: hacker, dark, light" width="100%"/>
+  <img src="../assets/preview_themes.svg" alt="The three available themes: hacker, dark, light" width="100%"/>
 </p>
 
 | Setting | What it controls |
