@@ -1,8 +1,6 @@
 <div align="center">
-
-<img src="assets/icon/icon_128.png" alt="STRINGFORGE icon" width="80" height="80"/>
-
-<img src="assets/banner.svg" alt="STRINGFORGE — Engineer Your Strings" width="100%"/>
+<!-- <img src="../assets/icon/icon_128.png" alt="STRINGFORGE icon" width="80" height="80"/> -->
+<img src="../assets/banner.svg" alt="STRINGFORGE — Engineer Your Strings" width="100%"/>
 
 # How to use STRINGFORGE
 
