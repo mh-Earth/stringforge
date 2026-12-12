@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/icon/icon_128.png" alt="STRINGFORGE icon" width="96" height="96"/>
-
 <img src="assets/banner.svg" alt="STRINGFORGE — Engineer Your Strings" width="100%"/>
 
 <br/>
@@ -9,19 +7,24 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-39ff6a?style=flat-square&logo=python&logoColor=black)](https://www.python.org/)
 [![PySide6](https://img.shields.io/badge/UI-PySide6-39ff6a?style=flat-square)](https://doc.qt.io/qtforpython/)
 [![Storage](https://img.shields.io/badge/storage-SQLite-39ff6a?style=flat-square)](https://www.sqlite.org/)
-[![Tests](https://img.shields.io/badge/tests-83%20passing-39ff6a?style=flat-square)](#testing)
-[![No eval](https://img.shields.io/badge/templates-no%20eval()-39ff6a?style=flat-square)](#the-pattern-engine)
+[![Tests](https://img.shields.io/badge/tests-84%20passing-39ff6a?style=flat-square)](#testing)
+[![No eval](https://img.shields.io/badge/templates-no%20eval()-39ff6a?style=flat-square)](#architecture)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-39ff6a?style=flat-square)](#installation)
+[![License: MIT](https://img.shields.io/badge/license-MIT-39ff6a?style=flat-square)](LICENSE)
 
 **A desktop application for generating, combining, and exporting strings from patterns, templates, ranges, and rules.**
 
 Built with Python 3 and PySide6 · SQLite-backed history & presets · plugin-extensible · 3 themes (hacker / dark / light)
 
-[Features](#features) · [Screenshots](#ui-preview) · [Installation](#installation) · [Architecture](#architecture) · [Plugins](#plugin-system) · [Settings](#settings-reference) · [Testing](#testing)
+[Features](#features) · [Screenshots](#ui-preview) · [Installation](#installation) · [**How to use the app →**](USER_GUIDE.md) · [Architecture](#architecture) · [Settings](#settings-reference) · [Testing](#testing)
 
 </div>
 
 ---
+
+> 📖 **Just want to use the app?** Go straight to **[`USER_GUIDE.md`](USER_GUIDE.md)**
+> — a plain walkthrough of every tab and every feature. This file covers installation
+> and how the app is built.
 
 > **STRINGFORGE is a synthetic test-data tool.** Its phone-number, password, and
 > identifier generators produce placeholder/format samples for QA, UI testing, and
@@ -41,11 +44,6 @@ Built with Python 3 and PySide6 · SQLite-backed history & presets · plugin-ext
 | 📤 **Streaming export** | TXT / CSV / JSON, written incrementally so exporting never duplicates the result set in memory |
 
 ## UI Preview
-
-> Screenshots below are **illustrative previews** of the hacker theme, not literal
-> application captures — this project was built and tested in a sandbox without a
-> display attached to real PySide6. Once you run `python main.py` locally, swap these
-> out for actual screenshots (see [`assets/`](assets/) — same filenames, same spot).
 
 <p align="center">
   <img src="assets/preview_dashboard.svg" alt="Dashboard preview" width="100%"/>
@@ -113,30 +111,6 @@ Filters chain onto any placeholder: `{TEXT|upper}`, `{NUMBER|pad:5}`, `{TEXT|lee
 `{TEXT|repeat:2}`. See [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md) for the
 full placeholder/filter reference and how to register new ones from a plugin.
 
-## App icon
-
-<p align="center">
-  <img src="assets/icon/icon_256.png" alt="STRINGFORGE icon at 256px" width="128" height="128"/>
-</p>
-
-A `>_` terminal prompt in the hacker theme's signature neon green, on a rounded dark
-square — hand-drawn geometry (not a rendered font glyph), so it stays crisp and legible
-all the way down to 16px. The running app sets this as its window/taskbar icon
-automatically (`main.py`, `ui/main_window.py`); the full set lives in
-[`assets/icon/`](assets/icon/):
-
-| File | Use |
-|---|---|
-| `icon.svg` | editable vector source |
-| `icon_16.png` … `icon_1024.png` | individual PNG sizes |
-| `icon.ico` | Windows (multi-resolution: 16–256px in one file) |
-| `icon.icns` | macOS |
-| `make_icon.py` | regenerates every file above from one set of geometry constants |
-
-When packaging a standalone executable, point your bundler at the matching file —
-e.g. `pyinstaller --icon=assets/icon/icon.ico main.py` on Windows, or
-`--icon=assets/icon/icon.icns` with `py2app`/`briefcase` on macOS.
-
 ## Architecture
 
 ```mermaid
@@ -181,7 +155,7 @@ flowchart LR
     CP --> PATS
     PM --> REG
     MW --> PM
-    EX -.manifest + plugin.py.-> PM
+    EX -.->|manifest + plugin.py| PM
 ```
 
 Every generator (built-in or plugin) implements one small contract
@@ -191,61 +165,26 @@ never needs to change when a new one is added. Pattern types, placeholders,
 transforms, validators, combination methods, and output processors follow the same
 Open-Closed pattern inside `PatternRegistry`.
 
-## The large-result safety guard
+### The large-result safety guard
 
-Generating a very large number of results used to risk exhausting RAM. Every generate
-action — on every generator page, the Custom Pattern Builder, and the Combination
-Generator — now goes through the same decision:
+Every generate action — every generator page, the Custom Pattern Builder, and the
+Combination Generator — estimates its output size first. If that estimate is above a
+configurable threshold (or can't be determined up front), STRINGFORGE asks for
+confirmation, then streams every result straight to a file you choose instead of
+holding it all in memory, showing only a first-*N*/last-*N* preview on screen
+(`core/preview.py::HeadTailSampler`). Declining does nothing; the whole run is still
+recorded in History either way. Both the threshold and *N* are configurable in
+**Settings → Generation limits** and apply immediately. The one case that still scales
+with result count is duplicate removal, which inherently needs to remember every
+unique value seen so far.
 
-```mermaid
-flowchart TD
-    A[User clicks Generate] --> B{generator.estimate&#40;params&#41;}
-    B -->|"≤ threshold<br/>(default 50,000)"| C[Generate in memory<br/>— same as before]
-    B -->|"&gt; threshold, or<br/>unknown size"| D{Confirm with user}
-    D -->|No| E[Cancelled — nothing happens]
-    D -->|Yes| F[Pick a destination file]
-    F --> G[Stream every result to the file<br/>HeadTailSampler keeps only<br/>2×N items in memory]
-    G --> H[Show first N / last N<br/>as an on-screen preview]
-    G --> I[Record session + export<br/>in SQLite history]
-```
+### Plugins
 
-Both the threshold and the preview sample size *N* are configurable in
-**Settings → Generation limits**, and changes apply immediately, without restarting.
-The only case that still scales with result count is **duplicate removal** — detecting
-repeats inherently requires remembering every unique value seen so far, so disabling
-it for very large runs gives the strongest memory guarantee.
-
-## Plugin system
-
-```mermaid
-sequenceDiagram
-    participant App as MainWindow (startup)
-    participant PM as PluginManager
-    participant Dir as plugins/installed, plugins/examples, user plugin dir
-    participant Plug as a plugin's plugin.py
-
-    App->>PM: discover_and_load()
-    PM->>Dir: scan for folders with manifest.json
-    loop each plugin folder
-        PM->>PM: validate manifest (required fields, version, api_version)
-        alt manifest invalid or version incompatible
-            PM-->>App: LoadResult(ok=False, error=...)
-        else manifest OK
-            PM->>Plug: register(api)
-            alt register() raises
-                PM-->>App: LoadResult(ok=False, error=traceback)
-            else success
-                Plug->>PM: api.register_generator(...) / register_pattern_type(...) / ...
-                PM-->>App: LoadResult(ok=True)
-            end
-        end
-    end
-    App->>App: build UI from GeneratorRegistry (always succeeds)
-```
-
-A broken, incompatible, or missing plugin is **always skipped, never fatal** — the
-rest of the application starts normally regardless. Plugin status is visible on the
-Dashboard and in Settings. A complete working example
+A plugin is a folder with a `manifest.json` and a `plugin.py` exposing
+`register(api)`; on startup, `plugins/plugin_manager.py` discovers and validates every
+plugin it finds. A broken, incompatible, or missing plugin is **always skipped, never
+fatal** — the rest of the app starts normally regardless, and plugin status is visible
+on the Dashboard and in Settings. A complete working example
 ([`plugins/examples/uuid_generator/`](plugins/examples/uuid_generator/)) adds a whole
 new generator *and* a new `{UUID}`-style pattern type with zero edits to any core file.
 Full walkthrough: [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md).
@@ -263,38 +202,30 @@ Full walkthrough: [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md).
 
 ```
 STRINGFORGE/
-  main.py                        entry point (opens maximized)
+  main.py                   entry point (opens maximized)
   requirements.txt / requirements-dev.txt
-  core/                          UI-independent generation logic
-    registry.py                   GeneratorRegistry + PatternRegistry (Open-Closed Principle)
-    pattern_engine.py             template tokenizer/parser + Source types — NO eval()
-    base_generator.py             contract every generator implements
+  LICENSE                   MIT
+  core/                     UI-independent generation logic
+    registry.py               GeneratorRegistry + PatternRegistry (Open-Closed Principle)
+    pattern_engine.py         template tokenizer/parser + Source types — NO eval()
+    base_generator.py         contract every generator implements
     string_ / number_ / date_ / phone_ / alphanumeric_ / password_generator.py
-    combination_engine.py         Combination Generator
-    custom_pattern.py             Custom Pattern Builder (save/load/import/export)
-    export_manager.py             streaming TXT/CSV/JSON export
-    preview.py                    HeadTailSampler (memory-safe head/tail sampling)
-    app_settings.py               central setting keys & defaults
-    paths.py / version.py         per-user data locations, version constants
-  ui/
-    main_window.py, navigation.py, dashboard.py, theme.py (hacker + light)
-    generic_generator_page.py     builds a full page from any generator's declared Params
-    guarded_generation.py         shared large-result safety controller (QObject)
-    worker.py                     QThread background generation with progress/cancel
-    results_panel.py              shared results table: search/filter/copy/dedupe/export
-    modules/                      one page per tab
+    combination_engine.py     Combination Generator
+    custom_pattern.py         Custom Pattern Builder (save/load/import/export)
+    export_manager.py         streaming TXT/CSV/JSON export
+    preview.py                HeadTailSampler (memory-safe head/tail sampling)
+    app_settings.py           central setting keys & defaults
+    paths.py / version.py     per-user data locations, version constants
+  ui/                        PySide6 pages, navigation, themes, background worker
   database/
-    database_manager.py           SQLite: sessions, templates (presets), settings, exports
+    database_manager.py       SQLite: sessions, templates (presets), settings, exports
   plugins/
-    plugin_manager.py             manifest-based discovery & safe loading
-    examples/uuid_generator/      a complete example plugin
-    installed/                    where installed (non-example) plugins live
-  patterns/builtin/                built-in versioned pattern packs (JSON)
-  tests/                          pytest unit tests (83 passing)
-  docs/DEVELOPER_GUIDE.md          how to write a new generator plugin
-  assets/                         README images (banner, UI previews)
-    icon/                          app icon: icon.svg (source) + icon_*.png + icon.ico + icon.icns
-                                   + make_icon.py (regenerates the whole set from one script)
+    plugin_manager.py          manifest-based discovery & safe loading
+    examples/uuid_generator/   a complete example plugin
+  patterns/builtin/           built-in versioned pattern packs (JSON)
+  tests/                      pytest unit tests (84 passing)
+  docs/DEVELOPER_GUIDE.md      how to write a new generator plugin
+  assets/                     images used in this README and USER_GUIDE.md
 ```
 
 ## Safety & design principles
@@ -318,7 +249,7 @@ STRINGFORGE/
 pytest -v
 ```
 
-83 tests cover the pattern engine, every generator module, the combination engine,
+84 tests cover the pattern engine, every generator module, the combination engine,
 the custom pattern builder, export manager, database layer, the plugin manager
 (including that a broken/incompatible plugin is skipped, never fatal), and the
 large-result safety guard's sampling logic.
@@ -331,8 +262,9 @@ additions should be a plugin, not a change to `core/`.
 
 ## License
 
-*No license file is included yet — add one (MIT, Apache-2.0, or your organization's
-internal license) before distributing this project publicly.*
+[MIT](LICENSE) — see the [`LICENSE`](LICENSE) file for the full text. Update the
+copyright holder name in that file if you're distributing this under your own name
+or organization.
 
 ---
 
