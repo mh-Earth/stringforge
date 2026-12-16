@@ -6,7 +6,20 @@ import os
 import sys
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent.parent
+
+def _app_dir() -> Path:
+    """The application's own install directory — where patterns/builtin and
+    plugins/examples,installed ship from. Path(__file__) only works when running from
+    source; a PyInstaller (or similar) frozen build loads modules from inside a
+    bundle/temp dir, so __file__ no longer points at a real on-disk project root. In a
+    frozen build, PyInstaller sets sys.frozen and either sys._MEIPASS (--onefile: a
+    temp extraction dir) or the folder next to the executable (--onedir)."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", None) or Path(sys.executable).resolve().parent)
+    return Path(__file__).resolve().parent.parent
+
+
+APP_DIR = _app_dir()
 
 
 def data_dir() -> Path:
@@ -34,6 +47,11 @@ class Paths:
         self.user_plugins = self.base / "plugins"
         self.backups = self.base / "backups"
         self.log = self.base / "stringforge.log"
+        # The app's own install directory (source checkout, or frozen bundle/exe
+        # folder) — exposed on the instance so callers that need an app-shipped
+        # resource outside of patterns/plugins (e.g. assets/icon/ for the window
+        # icon) can build on it instead of re-deriving their own __file__-based path.
+        self.app_dir = APP_DIR
         self.builtin_patterns = APP_DIR / "patterns" / "builtin"
         self.app_plugins = APP_DIR / "plugins" / "installed"
         self.example_plugins = APP_DIR / "plugins" / "examples"

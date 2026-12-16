@@ -2,12 +2,8 @@
 on startup, and wires the Dashboard's quick-action buttons to real navigation."""
 from __future__ import annotations
 
-from pathlib import Path as _Path
-
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QStackedWidget, QWidget, QHBoxLayout, QStatusBar
-
-_ICON_PATH = _Path(__file__).resolve().parent.parent / "assets" / "icon" / "icon_256.png"
 
 from core.paths import Paths
 from core.registry import GENERATORS, discover_builtin_generators
@@ -36,8 +32,12 @@ class MainWindow(QMainWindow):
         self.app = app
         self.paths = paths or Paths()
         self.setWindowTitle(f"{APP_NAME} — {APP_TAGLINE}")
-        if _ICON_PATH.exists():
-            self.setWindowIcon(QIcon(str(_ICON_PATH)))
+        # Resolved via self.paths.app_dir, not a local Path(__file__) lookup — see the
+        # comment on the equivalent line in main.py for why that distinction matters
+        # once the app is frozen by PyInstaller.
+        icon_path = self.paths.app_dir / "assets" / "icon" / "icon_256.png"
+        if icon_path.exists():
+            self.setWindowIcon(QIcon(str(icon_path)))
         self.setMinimumSize(1100, 700)
         self.resize(1400, 860)
 
